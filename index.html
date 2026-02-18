@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>UstaTez | Narx Kalkulyatori</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800;900&family=DM+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+:root{
+  --bg:#eff3fb;--bg2:#e4ecf7;
+  --surface:#fff;--surface2:#f5f8fe;--surface3:#eaf0fb;
+  --border:#d4dff2;--border2:#c0d0e8;
+  --text:#091428;--text2:#3a5070;--text3:#7090b0;
+  --accent:#1245c8;--accent2:#2660f0;--accent3:#5b8bff;
+  --ag:rgba(18,69,200,.15);
+  --green:#0da86a;--green2:#10c87c;--gbg:#e3f8ef;
+  --orange:#f07020;--obg:#fff0e5;
+  --gold:#e0960a;--gbg2:#fef3da;
+  --red:#df2f2f;
+  --ss:0 1px 3px rgba(9,24,60,.07);
+  --s:0 2px 8px rgba(9,24,60,.08),0 1px 2px rgba(9,24,60,.05);
+  --sl:0 6px 24px rgba(9,24,60,.11),0 2px 6px rgba(9,24,60,.07);
+  --sxl:0 12px 48px rgba(9,24,60,.15),0 4px 12px rgba(9,24,60,.08);
+  --r:13px;--rsm:9px;--rlg:19px;--rxl:24px;
+  --font:'Sora',sans-serif;--mono:'DM Mono',monospace;
+  --tr:.2s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"]{
+  --bg:#05101e;--bg2:#09162a;
+  --surface:#0e1c2f;--surface2:#121f33;--surface3:#172538;
+  --border:#1b2d48;--border2:#243a5c;
+  --text:#d8e6f8;--text2:#6888aa;--text3:#3a5878;
+  --accent:#4a78ff;--accent2:#5d8aff;--accent3:#8eb0ff;
+  --ag:rgba(74,120,255,.18);
+  --green:#12d880;--green2:#1ef090;--gbg:#082418;
+  --orange:#ff9040;--obg:#1c1006;
+  --gold:#f0c030;--gbg2:#1c1600;
+  --ss:0 1px 3px rgba(0,0,0,.35);
+  --s:0 2px 8px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25);
+  --sl:0 6px 24px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3);
+  --sxl:0 12px 48px rgba(0,0,0,.55),0 4px 12px rgba(0,0,0,.35);
+}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100vh;transition:background var(--tr),color var(--tr);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+/* NAV */
+.nav{
+  position:sticky;top:0;z-index:300;height:55px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 18px;
+  background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  transition:background var(--tr),border-color var(--tr);
+}
+[data-theme="dark"] .nav{background:rgba(14,28,47,.92)}
+.logo{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:900;letter-spacing:-.6px;color:var(--accent)}
+.logo-box{
+  width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px var(--ag);
+}
+.logo-box svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.4}
+.nav-r{display:flex;align-items:center;gap:10px}
+.live-pill{
+  display:flex;align-items:center;gap:5px;
+  background:var(--gbg);border:1.5px solid var(--green);
+  color:var(--green);font-size:11px;font-weight:700;
+  padding:4px 10px;border-radius:100px;
+  animation:glow 2s ease-in-out infinite;
+}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(13,168,106,.2)}50%{box-shadow:0 0 0 5px rgba(13,168,106,0)}}
+.ldot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.toggle{
+  width:45px;height:25px;border-radius:13px;border:1.5px solid var(--border2);
+  background:var(--surface2);cursor:pointer;outline:none;position:relative;
+  transition:background var(--tr),border-color var(--tr);flex-shrink:0;
+}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;
+  border-radius:50%;background:var(--accent);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+[data-theme="dark"] .toggle::after{transform:translateX(20px)}
+
+/* HEADER */
+.header{
+  max-width:580px;margin:0 auto;padding:28px 18px 0;
+}
+.prev-banner{
+  display:none;align-items:center;gap:12px;
+  background:var(--surface);border:1.5px solid var(--green);
+  border-radius:var(--r);padding:13px 16px;
+  cursor:pointer;transition:all var(--tr);margin-bottom:16px;
+  box-shadow:var(--ss);
+}
+.prev-banner:hover{background:var(--gbg)}
+.prev-banner.on{display:flex}
+.pb-icon{width:38px;height:38px;border-radius:10px;background:var(--gbg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pb-info{flex:1;min-width:0}
+.pb-label{font-size:10px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.pb-price{font-size:20px;font-weight:900;color:var(--text);font-family:var(--mono);letter-spacing:-1px;line-height:1}
+.pb-meta{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-arrow{color:var(--text3);flex-shrink:0}
+
+.page-title{font-size:clamp(21px,5vw,28px);font-weight:900;letter-spacing:-1px;line-height:1.18;margin-bottom:6px}
+.page-title em{font-style:normal;color:var(--accent2)}
+.page-sub{font-size:14px;color:var(--text2);font-weight:400;line-height:1.55;margin-bottom:0}
+
+/* GRID */
+.grid{max-width:580px;margin:0 auto;padding:16px 18px 60px;display:flex;flex-direction:column;gap:11px}
+
+/* CARD */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rlg);box-shadow:var(--s);
+  transition:background var(--tr),border-color var(--tr),box-shadow var(--tr);
+  overflow:hidden;
+  animation:up .4s both;
+}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.09s}
+.card:nth-child(3){animation-delay:.13s}.card:nth-child(4){animation-delay:.17s}
+.card:nth-child(5){animation-delay:.21s}.card:nth-child(6){animation-delay:.25s}
+.card:hover{box-shadow:var(--sl)}
+.ch{display:flex;align-items:center;gap:10px;padding:16px 17px 0}
+.ci{width:36px;height:36px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--surface3);border:1px solid var(--border);color:var(--accent)}
+.ci svg{width:17px;height:17px}
+.ct{font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.cs{font-size:11px;color:var(--text3);margin-top:1px;font-weight:500}
+.cb{padding:13px 17px 17px}
+
+/* INPUTS */
+.fl{display:block;font-size:10.5px;font-weight:800;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.7px}
+.iw{position:relative}
+.ipfx{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:17px;font-weight:700;color:var(--text3);pointer-events:none;z-index:1;font-family:var(--mono)}
+.inp{
+  width:100%;padding:13px 13px 13px 36px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:var(--rsm);font-family:var(--mono);font-size:19px;font-weight:700;
+  color:var(--text);outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color var(--tr),box-shadow var(--tr),background var(--tr);letter-spacing:-.4px;
+}
+.inp::placeholder{font-family:var(--font);font-size:14px;font-weight:400;color:var(--text3);letter-spacing:0}
+.inp:focus{border-color:var(--accent2);background:var(--surface);box-shadow:0 0 0 4px var(--ag)}
+.inp.e{border-color:var(--red);box-shadow:0 0 0 3px rgba(223,47,47,.1)}
+.et{display:none;font-size:11.5px;color:var(--red);margin-top:5px;font-weight:700;align-items:center;gap:4px}
+.et.on{display:flex}
+
+/* QUICK PICKS */
+.qps{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.qp{
+  padding:6px 12px;border-radius:100px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;
+  transition:all var(--tr);font-family:var(--font);white-space:nowrap;
+}
+.qp:hover{border-color:var(--accent2);color:var(--accent2);background:var(--ag)}
+.qp.on{background:var(--accent2);border-color:var(--accent2);color:#fff}
+
+/* SLIDER */
+.sd{text-align:center;padding:10px 0 6px}
+.sn{font-size:44px;font-weight:900;color:var(--accent);font-family:var(--mono);letter-spacing:-2.5px;line-height:1}
+.su{font-size:14px;font-weight:600;color:var(--text2);margin-top:2px}
+.sh{font-size:11px;color:var(--text3);margin-top:2px}
+.rw{padding:5px 0 3px}
+.range{
+  -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:4px;
+  outline:none;cursor:pointer;
+  background:linear-gradient(to right,var(--accent2) 0%,var(--accent2) var(--p,21%),var(--border2) var(--p,21%),var(--border2) 100%);
+  transition:background var(--tr);
+}
+.range::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:28px;height:28px;border-radius:50%;
+  background:var(--surface);border:3.5px solid var(--accent2);
+  box-shadow:var(--s);cursor:pointer;transition:transform .15s;
+}
+.range:active::-webkit-slider-thumb{transform:scale(1.25)}
+.range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--surface);border:3px solid var(--accent2);box-shadow:var(--s);cursor:pointer}
+.rl{display:flex;justify-content:space-between;margin-top:8px}
+.rlbl{font-size:11px;color:var(--text3);font-weight:600}
+
+/* EXP */
+.expg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ec{
+  position:relative;overflow:hidden;
+  padding:13px 12px 11px;border:2px solid var(--border);
+  background:var(--surface2);border-radius:var(--rsm);cursor:pointer;
+  transition:all var(--tr);text-align:left;
+}
+.ec::before{content:'';position:absolute;inset:0;opacity:0;background:linear-gradient(135deg,var(--accent) 0%,var(--accent3) 100%);transition:opacity var(--tr)}
+.ec.on{border-color:transparent}
+.ec.on::before{opacity:1}
+.ec-em{font-size:22px;margin-bottom:5px;position:relative;z-index:1;display:block}
+.ec-n{font-size:13px;font-weight:800;color:var(--text);position:relative;z-index:1;transition:color var(--tr);letter-spacing:-.2px}
+.ec.on .ec-n{color:#fff}
+.ec-d{font-size:10.5px;color:var(--text3);margin-top:2px;position:relative;z-index:1;transition:color var(--tr);font-weight:500;line-height:1.4}
+.ec.on .ec-d{color:rgba(255,255,255,.72)}
+.ec-cf{position:absolute;top:7px;right:7px;z-index:2;background:rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:5px;display:none;font-family:var(--mono)}
+.ec.on .ec-cf{display:block}
+
+/* CALC BTN */
+.calc-btn{
+  width:100%;padding:17px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent3) 100%);
+  color:#fff;font-family:var(--font);font-size:16px;font-weight:800;
+  border-radius:var(--rlg);letter-spacing:-.3px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 4px 20px var(--ag),0 1px 4px rgba(0,0,0,.1);
+  transition:all var(--tr);position:relative;overflow:hidden;
+}
+.calc-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,transparent 60%)}
+.calc-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--ag)}
+.calc-btn:active{transform:none}
+
+/* RESULT */
+.res-section{display:none;flex-direction:column;gap:10px;animation:pop .4s cubic-bezier(.34,1.56,.64,1) both}
+.res-section.on{display:flex}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(14px)}to{opacity:1;transform:none}}
+
+/* MAIN RESULT CARD */
+.rmc{
+  background:linear-gradient(135deg,#1245c8 0%,#1060ff 55%,#5b8bff 100%);
+  border-radius:var(--rxl);padding:22px 20px 20px;
+  position:relative;overflow:hidden;box-shadow:0 8px 40px rgba(18,69,200,.38);
+}
+.rmc::before{content:'';position:absolute;top:-40px;right:-30px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
+.rmc::after{content:'';position:absolute;bottom:-50px;left:-20px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.05)}
+.rtag{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:100px;margin-bottom:10px;position:relative;z-index:1}
+.rl2{font-size:12px;color:rgba(255,255,255,.68);font-weight:600;position:relative;z-index:1;margin-bottom:4px}
+.ramt{font-size:clamp(28px,7vw,44px);font-weight:900;color:#fff;letter-spacing:-2px;font-family:var(--mono);line-height:1;position:relative;z-index:1}
+.rsub{font-size:12px;color:rgba(255,255,255,.65);font-weight:500;position:relative;z-index:1;margin-top:8px;line-height:1.5}
+.rcurr{display:flex;gap:7px;margin-top:15px;position:relative;z-index:1;flex-wrap:wrap}
+.cpill{background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.28);border-radius:100px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#fff;font-family:var(--mono);letter-spacing:-.2px}
+
+/* 3 PRICE CARDS */
+.tpc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 10px;box-shadow:var(--ss);text-align:center}
+.pc-ic{font-size:19px;margin-bottom:5px}
+.pc-l{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.pc-v{font-size:15px;font-weight:900;color:var(--text);font-family:var(--mono);letter-spacing:-.4px;line-height:1.1}
+.pc-h{font-size:10px;color:var(--text3);margin-top:3px}
+.pc.min .pc-v{color:var(--orange)}
+.pc.rec{border-color:var(--accent2);background:rgba(38,96,240,.04)}
+.pc.rec .pc-v{color:var(--accent2)}
+.pc.prem .pc-v{color:var(--gold)}
+
+/* BREAKDOWN */
+.bk{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--ss);overflow:hidden}
+.bkh{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.bkht{font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px}
+.bkb{padding:13px 17px;display:flex;flex-direction:column;gap:9px}
+.brow{display:flex;align-items:center;justify-content:space-between}
+.blbl{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);font-weight:500}
+.bdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.bval{font-size:13px;font-weight:800;color:var(--text);font-family:var(--mono);letter-spacing:-.3px}
+.bdiv{height:1px;background:var(--border);margin:3px 0}
+.btot .blbl{font-weight:800;color:var(--text);font-size:14px}
+.btot .bval{font-size:16px;color:var(--accent2)}
+
+/* CURRENCIES */
+.curc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--ss);overflow:hidden}
+.curch{padding:13px 17px;border-bottom:1px solid var(--border);font-size:13px;font-weight:800;color:var(--text)}
+.curb{padding:4px 0}
+.crw{display:flex;align-items:center;justify-content:space-between;padding:11px 17px;border-bottom:1px solid var(--border);transition:background var(--tr)}
+.crw:last-child{border-bottom:none}
+.crw:hover{background:var(--surface2)}
+.crl{display:flex;align-items:center;gap:10px}
+.cflag{font-size:20px}
+.cn{font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.2px}
+.cr{font-size:11px;color:var(--text3);margin-top:1px;font-weight:500}
+.ca{font-size:17px;font-weight:900;color:var(--text);font-family:var(--mono);letter-spacing:-.5px}
+.ca.main{color:var(--accent2)}
+.rates-note{display:flex;gap:7px;flex-wrap:wrap;padding:10px 17px 12px;border-top:1px solid var(--border)}
+.rnote{font-size:10.5px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:3px 9px;font-family:var(--mono);font-weight:600}
+
+/* COPY */
+.cpyc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--ss);overflow:hidden}
+.cpyh{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--border)}
+.cpyt{font-size:12px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:5px}
+.btn-copy{display:flex;align-items:center;gap:5px;background:var(--accent2);color:#fff;border:none;padding:7px 13px;border-radius:8px;cursor:pointer;font-family:var(--font);font-size:12px;font-weight:700;transition:all var(--tr);flex-shrink:0}
+.btn-copy:hover{opacity:.87}
+.btn-copy.ok{background:var(--green)}
+.cptxt{padding:14px 17px;font-size:13.5px;color:var(--text2);line-height:1.68;font-style:italic;border-left:3px solid var(--accent2)}
+
+/* HISTORY */
+.histc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--ss);overflow:hidden}
+.histh{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;border-bottom:1px solid var(--border)}
+.histt{font-size:13px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:6px}
+.hcnt{background:var(--ag);color:var(--accent2);border-radius:100px;padding:2px 8px;font-size:11px;font-weight:800;font-family:var(--mono)}
+.btn-clr{font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;font-family:var(--font);font-weight:700;padding:4px 8px;border-radius:6px;transition:color var(--tr)}
+.btn-clr:hover{color:var(--red)}
+.hempty{padding:28px;text-align:center;color:var(--text3);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.hempty svg{width:28px;height:28px;color:var(--border2)}
+.hlist{display:flex;flex-direction:column}
+.hi{display:flex;align-items:center;padding:13px 17px;border-bottom:1px solid var(--border);cursor:pointer;transition:background var(--tr);gap:12px}
+.hi:last-child{border-bottom:none}
+.hi:hover{background:var(--surface2)}
+.hi-ic{width:40px;height:40px;border-radius:11px;flex-shrink:0;background:var(--surface3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px}
+.hi-info{flex:1;min-width:0}
+.hi-n{font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi-m{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500}
+.hi-p{font-size:15px;font-weight:900;color:var(--accent2);font-family:var(--mono);letter-spacing:-.5px;text-align:right;flex-shrink:0}
+.hi-ps{font-size:10px;color:var(--text3);text-align:right;margin-top:1px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo">
+    <div class="logo-box">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    UstaTez
+  </div>
+  <div class="nav-r">
+    <div class="live-pill"><span class="ldot"></span>Jonli</div>
+    <button class="toggle" id="tBtn" aria-label="Mavzu"></button>
+  </div>
+</nav>
+
+<!-- HEADER -->
+<div class="header">
+  <!-- Prev banner -->
+  <div class="prev-banner" id="prevBanner">
+    <div class="pb-icon">📋</div>
+    <div class="pb-info">
+      <div class="pb-label">✅ Oldingi hisob topildi — bosing va qayta yuklang</div>
+      <div class="pb-price" id="pbPrice">—</div>
+      <div class="pb-meta" id="pbMeta">—</div>
+    </div>
+    <div class="pb-arrow">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+    </div>
+  </div>
+
+  <h1 class="page-title">To'g'ri narx — <em>ustaning obro'si.</em></h1>
+  <p class="page-sub" style="margin-top:6px;margin-bottom:16px">Material, vaqt va tajribangizga qarab narxingizni aniq hisoblang</p>
+</div>
+
+<!-- MAIN GRID -->
+<div class="grid">
+
+  <!-- 1. MATERIAL -->
+  <div class="card">
+    <div class="ch">
+      <div class="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div><div class="ct">💼 Material narxi</div><div class="cs">Xom ashyo, buyum, materiallar narxi</div></div>
+    </div>
+    <div class="cb">
+      <label class="fl">Sarflagan pulingiz (So'm)</label>
+      <div class="iw">
+        <span class="ipfx">₴</span>
+        <input type="number" class="inp" id="matInp" placeholder="Misol: 500 000" min="0" inputmode="numeric" oninput="onMat()">
+      </div>
+      <div class="et" id="matErr">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Raqam kiriting (0 bo'lsa ham yozing)
+      </div>
+      <div class="qps" id="matQps">
+        <button class="qp" onclick="setMat(100000,this)">100K</button>
+        <button class="qp" onclick="setMat(300000,this)">300K</button>
+        <button class="qp" onclick="setMat(500000,this)">500K</button>
+        <button class="qp" onclick="setMat(1000000,this)">1M</button>
+        <button class="qp" onclick="setMat(2000000,this)">2M</button>
+        <button class="qp" onclick="setMat(5000000,this)">5M</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. HOURS -->
+  <div class="card">
+    <div class="ch">
+      <div class="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div><div class="ct">⏱ Ish vaqti</div><div class="cs">Ushbu loyihaga sarflanadigan soatlar</div></div>
+    </div>
+    <div class="cb">
+      <div class="sd">
+        <div class="sn" id="hn">8</div>
+        <div class="su">soat</div>
+        <div class="sh" id="hh">≈ 1 ish kuni</div>
+      </div>
+      <div class="rw">
+        <input type="range" class="range" id="hRange" min="1" max="60" value="8" oninput="upH(this)">
+        <div class="rl"><span class="rlbl">1 soat</span><span class="rlbl">60 soat</span></div>
+      </div>
+      <div class="qps">
+        <button class="qp" onclick="setH(2)">2 soat</button>
+        <button class="qp" onclick="setH(4)">4 soat</button>
+        <button class="qp on" onclick="setH(8)">8 soat</button>
+        <button class="qp" onclick="setH(16)">2 kun</button>
+        <button class="qp" onclick="setH(24)">3 kun</button>
+        <button class="qp" onclick="setH(40)">1 hafta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. EXPERIENCE -->
+  <div class="card">
+    <div class="ch">
+      <div class="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </div>
+      <div><div class="ct">⭐ Tajriba darajasi</div><div class="cs">Narxingizni to'g'ri baholang</div></div>
+    </div>
+    <div class="cb">
+      <div class="expg">
+        <div class="ec" data-c="1.0" data-l="Boshlovchi" onclick="selExp(this)">
+          <div class="ec-cf">×1.0</div>
+          <span class="ec-em">🌱</span>
+          <div class="ec-n">Boshlovchi</div>
+          <div class="ec-d">1–2 yil tajriba<br>Oddiy ishlar</div>
+        </div>
+        <div class="ec on" data-c="1.35" data-l="O'rtacha" onclick="selExp(this)">
+          <div class="ec-cf">×1.35</div>
+          <span class="ec-em">⚡</span>
+          <div class="ec-n">O'rtacha</div>
+          <div class="ec-d">3–5 yil<br>Murakkab ishlar</div>
+        </div>
+        <div class="ec" data-c="1.75" data-l="Professional" onclick="selExp(this)">
+          <div class="ec-cf">×1.75</div>
+          <span class="ec-em">🔥</span>
+          <div class="ec-n">Professional</div>
+          <div class="ec-d">5–10 yil<br>Kafolat beradi</div>
+        </div>
+        <div class="ec" data-c="2.2" data-l="Usta Ekspert" onclick="selExp(this)">
+          <div class="ec-cf">×2.2</div>
+          <span class="ec-em">👑</span>
+          <div class="ec-n">Usta Ekspert</div>
+          <div class="ec-d">10+ yil<br>Sertifikat, Top sifat</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. REGION -->
+  <div class="card">
+    <div class="ch">
+      <div class="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div><div class="ct">📍 Hudud / Bozor</div><div class="cs">Narx bozorga qarab farq qiladi</div></div>
+    </div>
+    <div class="cb">
+      <div class="qps" id="regQps">
+        <button class="qp on" data-m="1.0" onclick="selReg(this)">🏙️ Toshkent</button>
+        <button class="qp" data-m="0.85" onclick="selReg(this)">🏘️ Viloyat</button>
+        <button class="qp" data-m="0.75" onclick="selReg(this)">🌾 Tuman/Qishloq</button>
+        <button class="qp" data-m="1.3" onclick="selReg(this)">✈️ Xorij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. URGENCY -->
+  <div class="card">
+    <div class="ch">
+      <div class="ci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div><div class="ct">⚡ Shoshilinchlik</div><div class="cs">Tezroq ish — narx yuqoriroq</div></div>
+    </div>
+    <div class="cb">
+      <div class="qps" id="urgQps">
+        <button class="qp on" data-u="1.0" onclick="selUrg(this)">⏳ Oddiy</button>
+        <button class="qp" data-u="1.25" onclick="selUrg(this)">⚡ Tezkor (+25%)</button>
+        <button class="qp" data-u="1.5" onclick="selUrg(this)">🚨 Shoshilinch (+50%)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUTTON -->
+  <button class="calc-btn" onclick="doCalc()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <rect x="4" y="2" width="16" height="20" rx="2"/>
+      <line x1="8" y1="6" x2="16" y2="6"/>
+      <line x1="8" y1="10" x2="10" y2="10"/>
+      <line x1="8" y1="14" x2="10" y2="14"/>
+      <path d="m13 13 3 3m0-3-3 3"/>
+    </svg>
+    Narxni Hisoblash
+  </button>
+
+  <!-- RESULT SECTION -->
+  <div class="res-section" id="resSection">
+
+    <!-- Main card -->
+    <div class="rmc">
+      <div class="rtag">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        TAVSIYA ETILGAN NARX
+      </div>
+      <div class="rl2">Ushbu ish uchun optimal narx</div>
+      <div class="ramt" id="rAmt">—</div>
+      <div class="rsub" id="rSub">—</div>
+      <div class="rcurr">
+        <div class="cpill" id="mUSD">$ —</div>
+        <div class="cpill" id="mRUB">₽ —</div>
+        <div class="cpill" id="mKZT">₸ —</div>
+        <div class="cpill" id="mAED">د.إ —</div>
+      </div>
+    </div>
+
+    <!-- 3 prices -->
+    <div class="tpc">
+      <div class="pc min">
+        <div class="pc-ic">📉</div>
+        <div class="pc-l">Minimal</div>
+        <div class="pc-v" id="pMin">—</div>
+        <div class="pc-h">Pastki chegara</div>
+      </div>
+      <div class="pc rec">
+        <div class="pc-ic">✅</div>
+        <div class="pc-l">Tavsiya</div>
+        <div class="pc-v" id="pRec">—</div>
+        <div class="pc-h">Optimal narx</div>
+      </div>
+      <div class="pc prem">
+        <div class="pc-ic">👑</div>
+        <div class="pc-l">Premium</div>
+        <div class="pc-v" id="pPrem">—</div>
+        <div class="pc-h">VIP sifat</div>
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="bk">
+      <div class="bkh">
+        <div class="bkht">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--text3)"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="5" rx="1"/></svg>
+          Narx tarkibi (batafsil)
+        </div>
+      </div>
+      <div class="bkb">
+        <div class="brow"><div class="blbl"><span class="bdot" style="background:#5b8bff"></span>Material xarajat</div><div class="bval" id="bMat">—</div></div>
+        <div class="brow"><div class="blbl"><span class="bdot" style="background:#0da86a"></span>Ish haqi (baza)</div><div class="bval" id="bLab">—</div></div>
+        <div class="brow"><div class="blbl"><span class="bdot" style="background:#e0960a"></span>Tajriba ustamasi</div><div class="bval" id="bExp">—</div></div>
+        <div class="brow"><div class="blbl"><span class="bdot" style="background:#df2f2f"></span>Shoshilinchlik</div><div class="bval" id="bUrg">—</div></div>
+        <div class="brow"><div class="blbl"><span class="bdot" style="background:#9040e0"></span>Hudud ko'rsatkichi</div><div class="bval" id="bReg">—</div></div>
+        <div class="bdiv"></div>
+        <div class="brow btot"><div class="blbl"><span class="bdot" style="background:var(--accent2)"></span>JAMI tavsiya</div><div class="bval" id="bTot">—</div></div>
+      </div>
+    </div>
+
+    <!-- Currencies -->
+    <div class="curc">
+      <div class="curch">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline;vertical-align:middle;margin-right:5px;color:var(--text3)"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Valyutalarda narx
+      </div>
+      <div class="curb">
+        <div class="crw"><div class="crl"><span class="cflag">🇺🇿</span><div><div class="cn">O'zbek So'mi</div><div class="cr">Asosiy valyuta</div></div></div><div class="ca main" id="cUZS">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇺🇸</span><div><div class="cn">AQSh Dollari</div><div class="cr">1 USD = 12 800 UZS</div></div></div><div class="ca" id="cUSD">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇷🇺</span><div><div class="cn">Rossiya Rubli</div><div class="cr">1 RUB = 140 UZS</div></div></div><div class="ca" id="cRUB">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇰🇿</span><div><div class="cn">Qozog'iston Tengesi</div><div class="cr">1 KZT = 28 UZS</div></div></div><div class="ca" id="cKZT">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇹🇷</span><div><div class="cn">Turk Lirasi</div><div class="cr">1 TRY = 400 UZS</div></div></div><div class="ca" id="cTRY">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇦🇪</span><div><div class="cn">BAA Dirhami</div><div class="cr">1 AED = 3 485 UZS</div></div></div><div class="ca" id="cAED">—</div></div>
+        <div class="crw"><div class="crl"><span class="cflag">🇰🇷</span><div><div class="cn">Koreya Voni</div><div class="cr">1 KRW = 9.5 UZS</div></div></div><div class="ca" id="cKRW">—</div></div>
+      </div>
+      <div class="rates-note">
+        <span class="rnote">$1=12 800</span>
+        <span class="rnote">₽1=140</span>
+        <span class="rnote">₸1=28</span>
+        <span class="rnote">₺1=400</span>
+        <span class="rnote">Static kurslar</span>
+      </div>
+    </div>
+
+    <!-- Copy text -->
+    <div class="cpyc">
+      <div class="cpyh">
+        <div class="cpyt">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Mijozga tayyor matn
+        </div>
+        <button class="btn-copy" id="cpyBtn" onclick="doCopy()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Nusxalash
+        </button>
+      </div>
+      <p class="cptxt" id="cpyTxt">—</p>
+    </div>
+
+  </div><!-- /res-section -->
+
+  <!-- HISTORY -->
+  <div class="histc">
+    <div class="histh">
+      <div class="histt">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--text3)"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Oxirgi hisoblar
+        <span class="hcnt" id="hCnt">0</span>
+      </div>
+      <button class="btn-clr" onclick="clrHist()">Tozalash</button>
+    </div>
+    <div id="hList">
+      <div class="hempty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="5" rx="1"/></svg>
+        Hali hisob yo'q. Yuqorida ma'lumot kiriting!
+      </div>
+    </div>
+  </div>
+
+</div><!-- /grid -->
+
+<script>
+// === CONFIG ===
+const HOUR_RATE = 40000; // 40 000 so'm / soat baza
+const MIN_USTA  = 100000; // Minimal ustalik haqi
+const R = { USD:12800, RUB:140, KZT:28, TRY:400, AED:3485, KRW:9.5 };
+const EMOJ = {'Boshlovchi':'🌱',"O'rtacha":'⚡','Professional':'🔥','Usta Ekspert':'👑'};
+
+let eCoef=1.35, eLbl="O'rtacha", rMark=1.0, rLbl='Toshkent', uCoef=1.0, uLbl='Oddiy';
+
+// THEME
+let dk = localStorage.getItem('ut_dk') === '1';
+(function init(){
+  document.documentElement.setAttribute('data-theme', dk?'dark':'light');
+})();
+document.getElementById('tBtn').onclick = () => {
+  dk=!dk;
+  document.documentElement.setAttribute('data-theme', dk?'dark':'light');
+  localStorage.setItem('ut_dk', dk?'1':'0');
+};
+
+// SLIDER
+function upH(el) {
+  const v = +el.value;
+  const pct = ((v-1)/59)*100;
+  el.style.setProperty('--p', pct+'%');
+  document.getElementById('hn').textContent = v;
+  const hints = [[2,'≈ Yarim kunlik ish'],[4,'≈ Yarim ish kuni'],[9,'≈ 1 ish kuni'],[18,'≈ 2 ish kuni'],[27,'≈ 3–4 ish kuni'],[40,'≈ 1 ish haftasi'],[60,'≈ 1–2 hafta']];
+  let h = '≈ 1–2 hafta';
+  for(const [max,txt] of hints){if(v<=max){h=txt;break}}
+  document.getElementById('hh').textContent = h;
+  // update h qp highlights
+  document.querySelectorAll('#hRange').forEach(()=>{});
+  autoCalc();
+}
+function setH(v) {
+  const el = document.getElementById('hRange');
+  el.value = v; upH(el);
+  // highlight correct qp
+  document.querySelectorAll('.cb .qp').forEach(b=>{
+    const t=b.textContent.trim();
+    const map={'2 soat':2,'4 soat':4,'8 soat':8,'2 kun':16,'3 kun':24,'1 hafta':40};
+    if(map[t]===v) b.classList.add('on'); else if(map[t]!==undefined) b.classList.remove('on');
+  });
+}
+
+// MAT quick
+function setMat(v,btn) {
+  document.getElementById('matInp').value = v;
+  document.getElementById('matErr').classList.remove('on');
+  document.getElementById('matInp').classList.remove('e');
+  document.querySelectorAll('#matQps .qp').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  autoCalc();
+}
+function onMat(){
+  document.getElementById('matErr').classList.remove('on');
+  document.getElementById('matInp').classList.remove('e');
+  document.querySelectorAll('#matQps .qp').forEach(b=>b.classList.remove('on'));
+  autoCalc();
+}
+
+// EXP
+function selExp(el){
+  document.querySelectorAll('.ec').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  eCoef=+el.dataset.c; eLbl=el.dataset.l;
+  autoCalc();
+}
+// REGION
+function selReg(el){
+  document.querySelectorAll('#regQps .qp').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  rMark=+el.dataset.m;
+  rLbl=el.textContent.trim().slice(2).trim();
+  autoCalc();
+}
+// URGENCY
+function selUrg(el){
+  document.querySelectorAll('#urgQps .qp').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  uCoef=+el.dataset.u;
+  uLbl=el.textContent.trim().slice(2).trim();
+  autoCalc();
+}
+
+// AUTO CALC (silent)
+function autoCalc(){
+  const v=document.getElementById('matInp').value;
+  if(v===''||isNaN(+v)||+v<0) return;
+  runCalc(+v, false);
+}
+
+// MAIN CALC
+function doCalc(){
+  const el=document.getElementById('matInp');
+  const v=el.value.trim();
+  if(v===''||isNaN(+v)||+v<0){
+    el.classList.add('e');
+    document.getElementById('matErr').classList.add('on');
+    el.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  runCalc(+v, true);
+}
+
+// FORMAT
+const uzFmt = n => Math.round(n).toLocaleString('uz-UZ');
+const som   = n => uzFmt(n)+' so\'m';
+const short = n => {
+  if(n>=1000000) return (n/1000000).toFixed(1).replace('.0','')+'M';
+  if(n>=1000)    return Math.round(n/1000)+'K';
+  return ''+Math.round(n);
+};
+
+function runCalc(material, save) {
+  const hours   = +document.getElementById('hRange').value;
+  const labBase = hours * HOUR_RATE;
+  const labExp  = labBase * eCoef;
+  const expBon  = labExp - labBase;
+  const base    = material + labExp;
+  const urgAdd  = base*(uCoef-1);
+  const afterUrg= base+urgAdd;
+  const rec     = Math.max(afterUrg*rMark, material+MIN_USTA);
+  const minimal = Math.max(material+labBase*0.9*rMark, material+MIN_USTA*0.7);
+  const premium = rec*1.45;
+
+  // Main
+  document.getElementById('rAmt').textContent = som(rec);
+  document.getElementById('rSub').textContent = `${hours} soat · ${eLbl} · ${rLbl}${uCoef>1?' · '+uLbl:''}`;
+
+  // Mini pills
+  document.getElementById('mUSD').textContent = '$ '+fmtD(rec/R.USD);
+  document.getElementById('mRUB').textContent = '₽ '+uzFmt(rec/R.RUB);
+  document.getElementById('mKZT').textContent = '₸ '+uzFmt(rec/R.KZT);
+  document.getElementById('mAED').textContent = 'د.إ '+fmtD(rec/R.AED);
+
+  // 3 cards
+  document.getElementById('pMin').textContent  = short(minimal)+' so\'m';
+  document.getElementById('pRec').textContent  = short(rec)+' so\'m';
+  document.getElementById('pPrem').textContent = short(premium)+' so\'m';
+
+  // Breakdown
+  document.getElementById('bMat').textContent = som(material);
+  document.getElementById('bLab').textContent = som(labBase);
+  document.getElementById('bExp').textContent = '+'+som(expBon);
+  document.getElementById('bUrg').textContent = uCoef>1?'+'+som(urgAdd):'0 so\'m';
+  document.getElementById('bReg').textContent = '×'+rMark.toFixed(2)+' ('+rLbl+')';
+  document.getElementById('bTot').textContent = som(rec);
+
+  // Currencies
+  document.getElementById('cUZS').textContent = uzFmt(rec)+' UZS';
+  document.getElementById('cUSD').textContent = '$ '+fmtD(rec/R.USD);
+  document.getElementById('cRUB').textContent = '₽ '+uzFmt(rec/R.RUB);
+  document.getElementById('cKZT').textContent = '₸ '+uzFmt(rec/R.KZT);
+  document.getElementById('cTRY').textContent = '₺ '+fmtD(rec/R.TRY);
+  document.getElementById('cAED').textContent = 'د.إ '+fmtD(rec/R.AED);
+  document.getElementById('cKRW').textContent = '₩ '+uzFmt(rec/R.KRW);
+
+  // Copy text
+  const t = `Assalomu alaykum! Ushbu ish uchun material xarajat (${som(material)}) va ${hours} soat ish vaqti hisobiga narx ${som(rec)} tashkil qiladi. Bu ${eLbl} ustaning ${rLbl} bozori narxi. Minimal narx: ${som(minimal)}, Premium: ${som(premium)}. Sifatli ish uchun kafolat beraman. Dollar ekvivalenti: $${fmtD(rec/R.USD)}.`;
+  document.getElementById('cpyTxt').textContent = t;
+
+  // Show
+  document.getElementById('resSection').classList.add('on');
+
+  if(save){
+    const item = {material,hours,eCoef,eLbl,rMark,rLbl,uCoef,uLbl,rec,minimal,premium,date:new Date().toLocaleString('uz-UZ')};
+    saveH(item);
+    setTimeout(()=>document.getElementById('resSection').scrollIntoView({behavior:'smooth',block:'start'}),80);
+  }
+}
+
+function fmtD(n){ return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+
+// COPY
+function doCopy(){
+  const t=document.getElementById('cpyTxt').textContent;
+  const btn=document.getElementById('cpyBtn');
+  navigator.clipboard?.writeText(t).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()});
+  btn.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg> Nusxalandi!';
+  btn.classList.add('ok');
+  setTimeout(()=>{btn.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Nusxalash';btn.classList.remove('ok')},2500);
+}
+
+// HISTORY
+const HK='ut_hist2';
+function getH(){try{return JSON.parse(localStorage.getItem(HK)||'[]')}catch{return[]}}
+function saveH(item){
+  let h=getH();h.unshift(item);if(h.length>15)h=h.slice(0,15);
+  localStorage.setItem(HK,JSON.stringify(h));renderH();updBanner();
+}
+function renderH(){
+  const h=getH();
+  document.getElementById('hCnt').textContent=h.length;
+  const el=document.getElementById('hList');
+  if(!h.length){
+    el.innerHTML='<div class="hempty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="5" rx="1"/></svg>Hali hisob yo\'q. Yuqorida ma\'lumot kiriting!</div>';
+    return;
+  }
+  el.innerHTML='<div class="hlist">'+h.map((item,i)=>`
+    <div class="hi" onclick="loadH(${i})">
+      <div class="hi-ic">${EMOJ[item.eLbl]||'⚡'}</div>
+      <div class="hi-info">
+        <div class="hi-n">${item.eLbl} · ${item.hours} soat · ${item.rLbl}</div>
+        <div class="hi-m">${item.date} · Material: ${uzFmt(item.material)} so'm</div>
+      </div>
+      <div>
+        <div class="hi-p">${short(item.rec)}</div>
+        <div class="hi-ps">so'm</div>
+      </div>
+    </div>`).join('')+'</div>';
+}
+function loadH(i){
+  const item=getH()[i];if(!item)return;
+  document.getElementById('matInp').value=item.material;
+  setH(item.hours);
+  eCoef=item.eCoef;eLbl=item.eLbl;
+  document.querySelectorAll('.ec').forEach(c=>{c.classList.toggle('on',+c.dataset.c===item.eCoef)});
+  rMark=item.rMark;rLbl=item.rLbl;
+  document.querySelectorAll('#regQps .qp').forEach(b=>{b.classList.toggle('on',+b.dataset.m===item.rMark)});
+  uCoef=item.uCoef;uLbl=item.uLbl;
+  document.querySelectorAll('#urgQps .qp').forEach(b=>{b.classList.toggle('on',+b.dataset.u===item.uCoef)});
+  runCalc(item.material,false);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function clrHist(){
+  localStorage.removeItem(HK);renderH();
+  document.getElementById('prevBanner').classList.remove('on');
+}
+function updBanner(){
+  const h=getH();if(!h.length)return;
+  const last=h[0];
+  document.getElementById('pbPrice').textContent=som(last.rec);
+  document.getElementById('pbMeta').textContent=`${last.eLbl} · ${last.hours} soat · ${last.rLbl} · ${last.date}`;
+  document.getElementById('prevBanner').classList.add('on');
+}
+document.getElementById('prevBanner').onclick=()=>loadH(0);
+
+// INIT
+window.addEventListener('load',()=>{
+  upH(document.getElementById('hRange'));
+  renderH();updBanner();
+  // Auto-load last calc
+  const h=getH();
+  if(h.length){
+    const last=h[0];
+    document.getElementById('matInp').value=last.material;
+    setH(last.hours);
+    eCoef=last.eCoef;eLbl=last.eLbl;
+    document.querySelectorAll('.ec').forEach(c=>{c.classList.toggle('on',+c.dataset.c===last.eCoef)});
+    rMark=last.rMark;rLbl=last.rLbl;
+    document.querySelectorAll('#regQps .qp').forEach(b=>{b.classList.toggle('on',+b.dataset.m===last.rMark)});
+    uCoef=last.uCoef;uLbl=last.uLbl;
+    document.querySelectorAll('#urgQps .qp').forEach(b=>{b.classList.toggle('on',+b.dataset.u===last.uCoef)});
+    runCalc(last.material,false);
+  }
+});
+</script>
+</body>
+</html>
